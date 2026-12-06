@@ -80,6 +80,8 @@ module "logging" {
 | log\_retention\_days | Retention of the CloudWatch log groups created by this module (CloudTrail, VPC flow logs). | `number` | `365` | no |
 | s3\_data\_event\_bucket\_arns | Bucket ARNs whose object-level events are recorded (CIS 4.8/4.9). Empty records every bucket in the account. | `list(string)` | `[]` | no |
 | s3\_log\_expiration\_days | Days after which log objects in the audit buckets expire. 0 keeps them forever. | `number` | `0` | no |
+| s3\_log\_transition\_days | Days after which log objects in the audit buckets move to s3\_log\_transition\_storage\_class. 0 keeps them in S3 Standard. | `number` | `0` | no |
+| s3\_log\_transition\_storage\_class | Storage class for archived audit logs. GLACIER\_IR keeps them instantly readable for investigations. | `string` | `"GLACIER_IR"` | no |
 | vpcs | VPCs that receive per-VPC controls, keyed by a short stable name.<br><br>- vpc\_id:          VPC ID.<br>- region:          region of the VPC (must be one of context.regions).<br>- cidr\_blocks:     CIDRs allowed to reach interface endpoints (CIS 7.5.1).<br>- subnet\_ids:      private subnets for interface endpoints (CIS 7.5.1).<br>- route\_table\_ids: route tables associated with gateway endpoints (CIS 6.8). | <pre>map(object({<br>    vpc_id          = string<br>    region          = string<br>    cidr_blocks     = optional(list(string), [])<br>    subnet_ids      = optional(list(string), [])<br>    route_table_ids = optional(list(string), [])<br>  }))</pre> | `{}` | no |
 
 ## Outputs

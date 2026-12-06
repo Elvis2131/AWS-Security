@@ -18,3 +18,13 @@ monitoring = {
     { protocol = "email", endpoint = "security-alerts@example.com" },
   ]
 }
+
+# Optional cost guard rails: a monthly budget and cost anomaly reports.
+enabled_modules = {
+  finops = true
+}
+
+finops = {
+  monthly_budget_usd  = 500
+  notification_emails = ["finops@example.com"]
+}

@@ -97,3 +97,22 @@ output "bedrock_invocation_log_group_names" {
   description = "Map of region => Bedrock model invocation log group."
   value       = try(module.machine_learning[0].invocation_log_group_names, {})
 }
+
+# =============================================================================
+# FinOps
+# =============================================================================
+
+output "budget_names" {
+  description = "Names of the AWS Budgets managed by the finops module."
+  value       = try(module.finops[0].budget_names, [])
+}
+
+output "cost_anomaly_monitor_arn" {
+  description = "ARN of the Cost Anomaly Detection monitor."
+  value       = try(module.finops[0].anomaly_monitor_arn, null)
+}
+
+output "finops_features" {
+  description = "FinOps features and whether each one is deployed."
+  value       = try(module.finops[0].features, {})
+}

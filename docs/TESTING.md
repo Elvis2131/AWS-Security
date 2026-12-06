@@ -51,14 +51,14 @@ fails when:
   an entry is malformed;
 - a module implements a control the catalog does not assign to it, or the
   reverse;
-- a shared file (`context.tf`, `versions.tf`, `vpcs.tf`) has been copied
+- a shared file (`context.tf`, `controls.tf`, `versions.tf`, `vpcs.tf`) has been copied
   instead of symlinked;
 - an enforced or detected control is not referenced by any test.
 
 ## BDD scenarios
 
 Location: [tests/bdd/features](../tests/bdd/features), one feature per
-benchmark section, written in Gherkin and run with
+benchmark section plus one for FinOps, written in Gherkin and run with
 [terraform-compliance](https://terraform-compliance.com).
 
 ```gherkin

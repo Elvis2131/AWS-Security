@@ -27,6 +27,8 @@ locals {
     kms_key_arn       = local.home_kms_arn
     access_log_bucket = local.access_log_bucket_name
     expiration_days   = var.s3_log_expiration_days
+    transition_days   = var.s3_log_transition_days
+    transition_class  = var.s3_log_transition_storage_class
     force_destroy     = var.force_destroy_buckets
     tags              = var.context.tags
   }
@@ -37,12 +39,14 @@ module "access_log_bucket" {
   source = "../s3-secure-bucket"
   count  = local.ctl["4.4"] ? 1 : 0
 
-  partition       = var.context.partition
-  bucket_name     = local.access_log_bucket_name
-  region          = local.home_region
-  expiration_days = var.s3_log_expiration_days
-  force_destroy   = var.force_destroy_buckets
-  tags            = var.context.tags
+  partition                = var.context.partition
+  bucket_name              = local.access_log_bucket_name
+  region                   = local.home_region
+  expiration_days          = var.s3_log_expiration_days
+  transition_days          = var.s3_log_transition_days
+  transition_storage_class = var.s3_log_transition_storage_class
+  force_destroy            = var.force_destroy_buckets
+  tags                     = var.context.tags
 
   # Access-log target buckets only support SSE-S3, so no KMS key is set.
   policy_statements = [{

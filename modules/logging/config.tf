@@ -11,14 +11,16 @@ module "config_bucket" {
   source = "../s3-secure-bucket"
   count  = local.config_enabled ? 1 : 0
 
-  partition         = var.context.partition
-  bucket_name       = local.config_bucket_name
-  region            = local.audit_bucket_defaults.region
-  kms_key_arn       = local.audit_bucket_defaults.kms_key_arn
-  access_log_bucket = local.audit_bucket_defaults.access_log_bucket
-  expiration_days   = local.audit_bucket_defaults.expiration_days
-  force_destroy     = local.audit_bucket_defaults.force_destroy
-  tags              = local.audit_bucket_defaults.tags
+  partition                = var.context.partition
+  bucket_name              = local.config_bucket_name
+  region                   = local.audit_bucket_defaults.region
+  kms_key_arn              = local.audit_bucket_defaults.kms_key_arn
+  access_log_bucket        = local.audit_bucket_defaults.access_log_bucket
+  expiration_days          = local.audit_bucket_defaults.expiration_days
+  transition_days          = local.audit_bucket_defaults.transition_days
+  transition_storage_class = local.audit_bucket_defaults.transition_class
+  force_destroy            = local.audit_bucket_defaults.force_destroy
+  tags                     = local.audit_bucket_defaults.tags
 
   policy_statements = [
     {

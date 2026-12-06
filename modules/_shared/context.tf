@@ -2,8 +2,8 @@
 # Shared module context.
 #
 # This file lives once in modules/_shared and is symlinked into every service
-# module, so the variable, its validation rules and the control-toggle logic
-# are defined in exactly one place.
+# module, so the variable and its validation rules are defined in exactly one
+# place. The control-toggle logic is in controls.tf.
 # -----------------------------------------------------------------------------
 
 variable "context" {
@@ -63,10 +63,4 @@ variable "context" {
     condition     = alltrue([for id in keys(var.context.controls) : can(regex("^[2-7](\\.[0-9]{1,2}){1,2}$", id))])
     error_message = "context.controls keys must be CIS control IDs such as \"4.2\" or \"6.1.1\"."
   }
-}
-
-locals {
-  # Controls owned by this module (local.owned_controls is declared in each
-  # module's main.tf). Anything not explicitly switched off is on.
-  ctl = { for id in local.owned_controls : id => lookup(var.context.controls, id, true) }
 }

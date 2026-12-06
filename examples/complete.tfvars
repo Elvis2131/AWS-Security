@@ -17,6 +17,7 @@ tags = {
 enabled_modules = {
   organizations    = true
   machine_learning = true
+  finops           = true
 }
 
 # Individual opt-outs, e.g. when AWS Control Tower already manages AWS Config:
@@ -66,6 +67,7 @@ storage = {
 logging = {
   log_retention_days     = 731
   s3_log_expiration_days = 2555
+  s3_log_transition_days = 90 # archive to Glacier Instant Retrieval
   flow_log_traffic_type  = "ALL"
 }
 
@@ -89,4 +91,15 @@ machine_learning = {
   approved_model_arns             = ["arn:aws:bedrock:*::foundation-model/anthropic.*"]
   scp_target_ids                  = ["ou-ab12-abcdefgh"]
   endpoint_allowed_principal_arns = ["arn:aws:iam::444455556666:role/genai-app"]
+}
+
+# Cost governance (not part of the CIS benchmark).
+finops = {
+  monthly_budget_usd  = 5000
+  notification_emails = ["finops@example.com"]
+  service_budgets_usd = {
+    "Amazon Bedrock" = 500
+  }
+  anomaly_threshold_usd    = 200
+  cost_allocation_tag_keys = ["Owner", "Environment"]
 }

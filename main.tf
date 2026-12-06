@@ -44,6 +44,8 @@ module "logging" {
 
   log_retention_days                = var.logging.log_retention_days
   s3_log_expiration_days            = var.logging.s3_log_expiration_days
+  s3_log_transition_days            = var.logging.s3_log_transition_days
+  s3_log_transition_storage_class   = var.logging.s3_log_transition_storage_class
   force_destroy_buckets             = var.logging.force_destroy_buckets
   is_organization_trail             = var.logging.is_organization_trail
   s3_data_event_bucket_arns         = var.logging.s3_data_event_bucket_arns
@@ -137,6 +139,24 @@ module "machine_learning" {
   scp_target_ids                  = var.machine_learning.scp_target_ids
   endpoint_actions                = var.machine_learning.endpoint_actions
   endpoint_allowed_principal_arns = var.machine_learning.endpoint_allowed_principal_arns
+}
+
+# Cost governance. Not a CIS section: it has its own feature switches instead
+# of control IDs.
+module "finops" {
+  source = "./modules/finops"
+  count  = var.enabled_modules.finops ? 1 : 0
+
+  context = local.context
+
+  features                 = var.finops.features
+  notification_emails      = var.finops.notification_emails
+  monthly_budget_usd       = var.finops.monthly_budget_usd
+  budget_alerts            = var.finops.budget_alerts
+  service_budgets_usd      = var.finops.service_budgets_usd
+  anomaly_threshold_usd    = var.finops.anomaly_threshold_usd
+  anomaly_frequency        = var.finops.anomaly_frequency
+  cost_allocation_tag_keys = var.finops.cost_allocation_tag_keys
 }
 
 # -----------------------------------------------------------------------------

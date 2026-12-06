@@ -22,6 +22,25 @@ variable "s3_log_expiration_days" {
   }
 }
 
+variable "s3_log_transition_days" {
+  description = "Days after which log objects in the audit buckets move to s3_log_transition_storage_class. 0 keeps them in S3 Standard."
+  type        = number
+  default     = 0
+  nullable    = false
+
+  validation {
+    condition     = var.s3_log_transition_days == 0 || var.s3_log_transition_days >= 30
+    error_message = "s3_log_transition_days must be 0 (never) or at least 30 days."
+  }
+}
+
+variable "s3_log_transition_storage_class" {
+  description = "Storage class for archived audit logs. GLACIER_IR keeps them instantly readable for investigations."
+  type        = string
+  default     = "GLACIER_IR"
+  nullable    = false
+}
+
 variable "force_destroy_buckets" {
   description = "Allow Terraform to delete audit buckets that still contain logs. Only for disposable test environments."
   type        = bool

@@ -45,7 +45,12 @@ for module in SERVICE_MODULES:
     check(declared <= set(catalog), f"modules/{module}: owns controls missing from controls.yaml: {sorted(declared - set(catalog))}")
 
 # 3. Shared files are symlinks, never copies.
-shared = {"context.tf": SERVICE_MODULES, "versions.tf": SERVICE_MODULES + ["s3-secure-bucket"], "vpcs.tf": ["logging", "networking", "machine_learning"]}
+shared = {
+    "context.tf": SERVICE_MODULES + ["finops"],
+    "controls.tf": SERVICE_MODULES,
+    "versions.tf": SERVICE_MODULES + ["finops", "s3-secure-bucket"],
+    "vpcs.tf": ["logging", "networking", "machine_learning"],
+}
 for filename, modules in shared.items():
     for module in modules:
         path = MODULES_DIR / module / filename

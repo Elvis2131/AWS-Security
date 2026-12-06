@@ -89,6 +89,35 @@ variable "expiration_days" {
   }
 }
 
+variable "transition_days" {
+  description = "Days after which objects move to transition_storage_class. 0 keeps them in S3 Standard. Lowers the cost of long-lived logs."
+  type        = number
+  default     = 0
+  nullable    = false
+
+  validation {
+    condition     = var.transition_days == 0 || (var.transition_days >= 30 && floor(var.transition_days) == var.transition_days)
+    error_message = "transition_days must be 0 (never) or a whole number of at least 30 days."
+  }
+
+  validation {
+    condition     = var.transition_days == 0 || var.expiration_days == 0 || var.expiration_days > var.transition_days
+    error_message = "expiration_days must be greater than transition_days, otherwise objects expire before they are transitioned."
+  }
+}
+
+variable "transition_storage_class" {
+  description = "Storage class objects move to after transition_days."
+  type        = string
+  default     = "GLACIER_IR"
+  nullable    = false
+
+  validation {
+    condition     = contains(["STANDARD_IA", "ONEZONE_IA", "INTELLIGENT_TIERING", "GLACIER_IR", "GLACIER", "DEEP_ARCHIVE"], var.transition_storage_class)
+    error_message = "transition_storage_class must be one of: STANDARD_IA, ONEZONE_IA, INTELLIGENT_TIERING, GLACIER_IR, GLACIER, DEEP_ARCHIVE."
+  }
+}
+
 variable "noncurrent_version_expiration_days" {
   description = "Days after which noncurrent object versions expire. 0 keeps them forever."
   type        = number

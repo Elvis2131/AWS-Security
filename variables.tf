@@ -18,9 +18,10 @@ variable "enabled_modules" {
   description = <<-EOT
     Switch whole service modules on or off.
 
-    organizations and machine_learning are off by default: the first must run
-    in the AWS Organizations management account, the second only matters for
-    accounts that use Amazon Bedrock.
+    organizations, machine_learning and finops are off by default: the first
+    must run in the AWS Organizations management account, the second only
+    matters for accounts that use Amazon Bedrock, and the third (cost
+    governance, not part of the benchmark) needs a budget and recipients.
   EOT
 
   type = object({
@@ -33,6 +34,7 @@ variable "enabled_modules" {
     compute          = optional(bool, true)
     security         = optional(bool, true)
     machine_learning = optional(bool, false)
+    finops           = optional(bool, false)
   })
   default  = {}
   nullable = false
@@ -190,6 +192,8 @@ variable "logging" {
   type = object({
     log_retention_days                = optional(number)
     s3_log_expiration_days            = optional(number)
+    s3_log_transition_days            = optional(number)
+    s3_log_transition_storage_class   = optional(string)
     force_destroy_buckets             = optional(bool)
     is_organization_trail             = optional(bool)
     s3_data_event_bucket_arns         = optional(list(string))
@@ -272,6 +276,30 @@ variable "machine_learning" {
     scp_target_ids                  = optional(list(string))
     endpoint_actions                = optional(map(list(string)))
     endpoint_allowed_principal_arns = optional(list(string))
+  })
+  default  = {}
+  nullable = false
+}
+
+variable "finops" {
+  description = "Settings for modules/finops (cost governance; not part of the CIS benchmark). Only used when enabled_modules.finops is true."
+  type = object({
+    features = optional(object({
+      budgets              = optional(bool, true)
+      anomaly_detection    = optional(bool, true)
+      compute_optimizer    = optional(bool, true)
+      cost_allocation_tags = optional(bool, true)
+    }))
+    notification_emails = optional(list(string))
+    monthly_budget_usd  = optional(number)
+    budget_alerts = optional(list(object({
+      threshold_percent = number
+      type              = string
+    })))
+    service_budgets_usd      = optional(map(number))
+    anomaly_threshold_usd    = optional(number)
+    anomaly_frequency        = optional(string)
+    cost_allocation_tag_keys = optional(list(string))
   })
   default  = {}
   nullable = false

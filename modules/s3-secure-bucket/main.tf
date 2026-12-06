@@ -30,7 +30,7 @@ locals {
 
   statements = concat(local.tls_statements, var.policy_statements)
 
-  lifecycle_enabled = var.expiration_days > 0 || var.noncurrent_version_expiration_days > 0
+  lifecycle_enabled = var.expiration_days > 0 || var.noncurrent_version_expiration_days > 0 || var.transition_days > 0
 }
 
 resource "aws_s3_bucket" "this" {
@@ -106,6 +106,14 @@ resource "aws_s3_bucket_lifecycle_configuration" "this" {
 
     abort_incomplete_multipart_upload {
       days_after_initiation = 7
+    }
+
+    dynamic "transition" {
+      for_each = var.transition_days > 0 ? [var.transition_days] : []
+      content {
+        days          = transition.value
+        storage_class = var.transition_storage_class
+      }
     }
 
     dynamic "expiration" {

@@ -74,8 +74,8 @@ run "default_configuration" {
   }
 
   assert {
-    condition     = length(output.bedrock_guardrails) == 0
-    error_message = "No Bedrock resources may exist while machine_learning is off."
+    condition     = length(output.bedrock_guardrails) == 0 && length(output.budget_names) == 0 && output.cost_anomaly_monitor_arn == null
+    error_message = "No Bedrock or FinOps resources may exist while those modules are off."
   }
 }
 
@@ -214,6 +214,30 @@ run "all_modules_enabled" {
   assert {
     condition     = length(output.bedrock_guardrails) == 2 && contains(keys(output.flow_log_ids), "app")
     error_message = "Bedrock guardrails and per-VPC controls must be deployed."
+  }
+}
+
+run "finops_is_opt_in" {
+  variables {
+    enabled_modules = { finops = true }
+    finops = {
+      monthly_budget_usd  = 2000
+      notification_emails = ["finops@example.com"]
+    }
+    logging = {
+      s3_log_transition_days = 90
+      s3_log_expiration_days = 2555
+    }
+  }
+
+  assert {
+    condition     = output.budget_names == tolist(["cis-monthly-account"]) && output.cost_anomaly_monitor_arn != null
+    error_message = "Enabling finops must deploy the budget and the anomaly monitor."
+  }
+
+  assert {
+    condition     = output.compliance_summary["enforced"] == 38
+    error_message = "FinOps is not a CIS control and must not change the compliance view."
   }
 }
 

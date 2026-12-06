@@ -59,6 +59,8 @@ module "bucket" {
 | partition | AWS partition of the bucket ARN. | `string` | `"aws"` | no |
 | policy\_statements | Additional IAM policy statements (list of JSON-style statement objects) appended to the bucket policy. | `any` | `[]` | no |
 | tags | Tags applied to the bucket. | `map(string)` | `{}` | no |
+| transition\_days | Days after which objects move to transition\_storage\_class. 0 keeps them in S3 Standard. Lowers the cost of long-lived logs. | `number` | `0` | no |
+| transition\_storage\_class | Storage class objects move to after transition\_days. | `string` | `"GLACIER_IR"` | no |
 | versioning\_enabled | Enable object versioning. | `bool` | `true` | no |
 
 ## Outputs

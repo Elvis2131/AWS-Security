@@ -62,3 +62,9 @@ mock_resource "aws_organizations_policy" {
     id = "p-mock1234"
   }
 }
+
+mock_resource "aws_ce_anomaly_monitor" {
+  defaults = {
+    arn = "arn:aws:ce::123456789012:anomalymonitor/11111111-2222-3333-4444-555555555555"
+  }
+}
