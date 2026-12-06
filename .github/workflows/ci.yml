@@ -35,6 +35,10 @@ jobs:
           terraform-docs --version
           curl -sSfL https://raw.githubusercontent.com/aquasecurity/trivy/main/contrib/install.sh | sh -s -- -b /usr/local/bin
       - run: make init
+        env:
+          # tflint downloads its rule sets through the GitHub API, which
+          # rate-limits anonymous requests from shared runners.
+          GITHUB_TOKEN: ${{ github.token }}
       - run: make test
 
   bdd:
