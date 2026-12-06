@@ -64,5 +64,4 @@ jobs:
           role-to-assume: ${{ vars.AWS_PLAN_ROLE_ARN }}
           aws-region: eu-west-1
       - run: pip install -r requirements-dev.txt
-      - run: terraform init -backend=false -input=false
       - run: make bdd

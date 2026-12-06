@@ -19,20 +19,94 @@ The full list, control by control, is in [docs/CONTROLS.md](docs/CONTROLS.md).
 Requirements: Terraform 1.9 or newer, AWS provider 6.x, and credentials for
 the account you want to harden.
 
-```bash
-terraform init
-terraform plan  -var-file=examples/minimal.tfvars   # review first
-terraform apply -var-file=examples/minimal.tfvars
+This repository is a Terraform module. Call it from your own configuration,
+which supplies the `aws` provider and the backend:
+
+```hcl
+provider "aws" {
+  region = "eu-west-1"
+}
+
+module "cis" {
+  source  = "<terrakube-host>/<organization>/cis-foundations/aws"
+  version = "1.0.0"
+
+  home_region       = "eu-west-1"
+  cis_profile_level = 1
+
+  iam = {
+    security_contact = {
+      name  = "Security Operations"
+      title = "Security Operations Centre"
+      email = "security@example.com"
+      phone = "+44 20 7946 0000"
+    }
+  }
+
+  monitoring = {
+    alarm_subscriptions = [{ protocol = "email", endpoint = "security-alerts@example.com" }]
+  }
+}
 ```
 
-[examples/minimal.tfvars](examples/minimal.tfvars) applies CIS Level 1 in one
-region. [examples/complete.tfvars](examples/complete.tfvars) shows every
-option: Level 2, several regions, per-VPC controls, AWS Organizations
-guardrails and the Amazon Bedrock controls.
+Without a registry, use the git address instead:
+`source = "git::https://github.com/Elvis2131/AWS-Security.git?ref=v1.0.0"`.
 
-Copy one of them to `terraform.tfvars` (git-ignored) and edit it. Add your own
-[backend configuration](https://developer.hashicorp.com/terraform/language/backend)
-before using this for real; none is included.
+Two runnable examples are included. [examples/minimal](examples/minimal)
+applies CIS Level 1 in one region. [examples/complete](examples/complete)
+shows every option: Level 2, several regions, per-VPC controls, AWS
+Organizations guardrails, the Amazon Bedrock controls and FinOps.
+
+```bash
+cd examples/minimal
+terraform init
+terraform plan    # review before applying
+```
+
+## Publishing to Terrakube
+
+Terrakube's private registry reads a module straight from its git repository
+and turns every semantic version tag into a module version.
+
+1. In Terrakube, open **Registry**, choose **Publish module**, pick the VCS
+   connection and enter this repository's URL. Use a module name such as
+   `cis-foundations` and the provider `aws`.
+2. Tag a release (see [Releasing](#releasing)). Terrakube polls tags every
+   few minutes; `v1.0.0` and `1.0.0` both publish as version `1.0.0`.
+3. Consume it with the `source` shown above. For `terraform` on a
+   workstation, run `terraform login <terrakube-host>` first.
+
+Each service module is also published as a submodule, because Terrakube scans
+the `modules/` folder:
+
+```hcl
+module "logging" {
+  source  = "<terrakube-host>/<organization>/cis-foundations/aws//modules/logging"
+  version = "1.0.0"
+
+  context = {
+    account_id  = "123456789012"
+    home_region = "eu-west-1"
+    regions     = ["eu-west-1"]
+  }
+}
+```
+
+## Releasing
+
+Versions follow [Semantic Versioning](https://semver.org) and are recorded in
+[CHANGELOG.md](CHANGELOG.md).
+
+```bash
+# 1. Add a "## [1.1.0] - <date>" section to CHANGELOG.md and commit it
+make test                      # 2. everything must pass
+make release VERSION=1.1.0     # 3. creates the annotated tag v1.1.0
+git push origin v1.1.0         # 4. publishes it
+```
+
+Pushing the tag also creates a GitHub release with the changelog section as
+its notes. Bump the major version when an input, output or resource address
+changes in a way that breaks callers.
 
 After an apply, three outputs show where you stand:
 
@@ -174,10 +248,11 @@ options and explains which baseline controls cost money and how to trim them.
   toggles, the `control_status` output, the generated docs and the contract
   tests all read it.
 - **One context.** Every module receives the same `context` object. Its
-  definition, validation and toggle logic live in
-  [modules/_shared/context.tf](modules/_shared/context.tf), symlinked into each
-  module. The same goes for the control-toggle logic, provider pins and the
-  `vpcs` variable.
+  definition and validation live in
+  [modules/_shared/context.tf](modules/_shared/context.tf). The same goes for
+  the control-toggle logic, provider pins and the `vpcs` variable. `make sync`
+  copies those files into each module, and the contract test fails if a copy
+  differs, so there is still only one place to edit.
 - **One place for defaults and validation.** Root variables are optional
   pass-throughs; each default and validation rule is declared on the module
   variable only.
@@ -186,8 +261,9 @@ options and explains which baseline controls cost money and how to trim them.
   iterated with `for_each`. Regions are iterated with the provider's
   per-resource `region` argument, so there are no provider aliases.
 
-The shared files are symlinks. On Windows, enable symlink support in git
-(`git config core.symlinks true`).
+The shared files are generated copies rather than symlinks because module
+registries package the repository as an archive, where symlinks are not
+reliable. Never edit a file that starts with `# GENERATED COPY`.
 
 ## Testing
 
@@ -210,14 +286,15 @@ Details are in [docs/TESTING.md](docs/TESTING.md).
 
 ```text
 controls.yaml         control catalog (single source of truth)
+CHANGELOG.md          release history
 main.tf               wires the modules together
 variables.tf          toggles, context and per-module settings
 locals.tf             control selection and compliance view
 outputs.tf            compliance outputs and commonly needed ARNs/names
 modules/              one module per service area, plus shared files
-examples/             ready-to-edit variable files
+examples/             runnable configurations that call the module
 tests/                unit tests (*.tftest.hcl), mocks and BDD features
-scripts/              catalog contract check and docs generator
+scripts/              contract check, shared-file sync and docs generator
 docs/                 control matrix, FinOps guide and testing guide
 ```
 

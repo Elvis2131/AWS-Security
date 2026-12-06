@@ -1,7 +1,7 @@
 # -----------------------------------------------------------------------------
 # Shared module context.
 #
-# This file lives once in modules/_shared and is symlinked into every service
+# This file lives once in modules/_shared and is copied into every service
 # module, so the variable and its validation rules are defined in exactly one
 # place. The control-toggle logic is in controls.tf.
 # -----------------------------------------------------------------------------

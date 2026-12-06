@@ -51,8 +51,9 @@ fails when:
   an entry is malformed;
 - a module implements a control the catalog does not assign to it, or the
   reverse;
-- a shared file (`context.tf`, `controls.tf`, `versions.tf`, `vpcs.tf`) has been copied
-  instead of symlinked;
+- a copy of a shared file (`context.tf`, `controls.tf`, `versions.tf`,
+  `vpcs.tf`) differs from its source in `modules/_shared` (fix with
+  `make sync`);
 - an enforced or detected control is not referenced by any test.
 
 ## BDD scenarios
@@ -68,7 +69,7 @@ Scenario: 4.2 CloudTrail log files are validated
   And its value must be true
 ```
 
-They run against the plan of [examples/complete.tfvars](../examples/complete.tfvars).
+They run against the plan of [examples/complete](../examples/complete).
 `make bdd` creates that plan first. Planning is read-only: it calls AWS STS to
 identify the account and creates nothing. The target fails if any scenario
 fails or is skipped, because a skipped scenario means the resource it checks

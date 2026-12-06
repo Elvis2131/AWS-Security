@@ -14,6 +14,26 @@ SERVICE_MODULES = [
 ]
 EXPECTED_CONTROLS = 94
 
+# Files maintained once in modules/_shared and copied into the listed
+# directories (relative to the repository root) by scripts/sync_shared.py.
+# Copies, not symlinks: module registries package the repository as an
+# archive, and symlinks do not survive that reliably.
+SHARED_FILES = {
+    "context.tf": [f"modules/{m}" for m in SERVICE_MODULES + ["finops"]],
+    "controls.tf": [f"modules/{m}" for m in SERVICE_MODULES],
+    "versions.tf": ["."] + [f"modules/{m}" for m in SERVICE_MODULES + ["finops", "s3-secure-bucket"]],
+    "vpcs.tf": [f"modules/{m}" for m in ["logging", "networking", "machine_learning"]],
+}
+GENERATED_HEADER = "# GENERATED COPY of modules/_shared/{name}. Edit that file, then run `make sync`.\n\n"
+
+
+def shared_copies():
+    """Yield (target path, expected content) for every shared-file copy."""
+    for name, directories in SHARED_FILES.items():
+        content = GENERATED_HEADER.format(name=name) + (MODULES_DIR / "_shared" / name).read_text()
+        for directory in directories:
+            yield ROOT / directory / name, content
+
 
 def control_key(control_id: str) -> list[int]:
     return [int(part) for part in control_id.split(".")]

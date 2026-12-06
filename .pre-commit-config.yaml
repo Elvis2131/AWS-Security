@@ -21,7 +21,7 @@ repos:
         pass_filenames: false
         files: \.tf$
       - id: catalog-contract
-        name: control catalog contract
+        name: control catalog and shared-file contract
         entry: make contract
         language: system
         pass_filenames: false

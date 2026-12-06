@@ -8,7 +8,7 @@ MODULE_DIRS := $(filter-out modules/_shared/,$(wildcard modules/*/))
 PYTHON      ?= python3
 
 .DEFAULT_GOAL := help
-.PHONY: help init fmt fmt-check validate lint contract unit scan docs docs-check plan bdd test test-all clean
+.PHONY: help init sync fmt fmt-check validate lint contract unit scan docs docs-check plan bdd test test-all release clean
 
 help: ## List the available targets
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*## "} {printf "  %-12s %s\n", $$1, $$2}'
@@ -16,6 +16,9 @@ help: ## List the available targets
 init: ## Initialise Terraform and tflint (no backend)
 	terraform init -backend=false -input=false
 	tflint --init
+
+sync: ## Copy modules/_shared into every module that uses it
+	$(PYTHON) scripts/sync_shared.py
 
 fmt: ## Format every Terraform file
 	terraform fmt -recursive
@@ -32,7 +35,7 @@ lint: ## Lint the root module and every child module with tflint
 		(cd $$dir && tflint --config "$(CURDIR)/.tflint.hcl") || exit 1; \
 	done
 
-contract: ## Check that controls.yaml, modules and tests agree
+contract: ## Check that controls.yaml, modules, shared copies and tests agree
 	$(PYTHON) scripts/check_catalog.py
 
 unit: ## Run the unit tests (mocked provider, no AWS access)
@@ -55,8 +58,9 @@ docs-check: ## Fail if the generated docs are out of date
 
 plan: ## Plan an example (EXAMPLE=minimal|complete). Read-only, needs AWS credentials
 	@mkdir -p $(BUILD)
-	terraform plan -input=false -lock=false -refresh=false -var-file=examples/$(EXAMPLE).tfvars -out=$(BUILD)/$(EXAMPLE).tfplan
-	terraform show -json $(BUILD)/$(EXAMPLE).tfplan > $(BUILD)/$(EXAMPLE).plan.json
+	terraform -chdir=examples/$(EXAMPLE) init -backend=false -input=false > /dev/null
+	terraform -chdir=examples/$(EXAMPLE) plan -input=false -lock=false -refresh=false -out=$(CURDIR)/$(BUILD)/$(EXAMPLE).tfplan
+	terraform -chdir=examples/$(EXAMPLE) show -json $(CURDIR)/$(BUILD)/$(EXAMPLE).tfplan > $(BUILD)/$(EXAMPLE).plan.json
 
 bdd: plan ## Run the BDD scenarios against the plan of the complete example
 	@terraform-compliance -f tests/bdd/features -p $(BUILD)/$(EXAMPLE).plan.json --no-ansi | tee $(BUILD)/bdd.log | tail -n 4
@@ -65,6 +69,13 @@ bdd: plan ## Run the BDD scenarios against the plan of the complete example
 test: fmt-check validate lint contract unit scan docs-check ## Everything that runs without AWS credentials
 
 test-all: test bdd ## The full suite, including the plan-based BDD scenarios
+
+release: ## Tag a release, e.g. make release VERSION=1.2.0 (then push the tag)
+	@[[ "$(VERSION)" =~ ^[0-9]+\.[0-9]+\.[0-9]+$$ ]] || { echo "Usage: make release VERSION=1.2.0"; exit 1; }
+	@grep -q "^## \[$(VERSION)\]" CHANGELOG.md || { echo "CHANGELOG.md has no entry for $(VERSION)"; exit 1; }
+	@[ -z "$$(git status --porcelain)" ] || { echo "Commit your changes before tagging a release"; exit 1; }
+	git tag -a v$(VERSION) -m "v$(VERSION)"
+	@echo "Tagged v$(VERSION). Publish it with: git push origin v$(VERSION)"
 
 clean: ## Remove build artefacts
 	rm -rf $(BUILD)

@@ -1,4 +1,4 @@
-# Shared control-toggle logic, symlinked into every module that implements
+# Shared control-toggle logic, copied into every module that implements
 # CIS controls.
 
 locals {

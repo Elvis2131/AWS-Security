@@ -1,4 +1,4 @@
-# Shared definition of the VPC inventory. Symlinked into every module that
+# Shared definition of the VPC inventory. Copied into every module that
 # applies per-VPC controls (logging, networking, machine_learning).
 
 variable "vpcs" {

@@ -5,10 +5,12 @@
 crash.log
 *.tfplan
 
-# Real variable files hold account-specific values; examples are committed.
+# Variable files hold account-specific values.
 *.tfvars
 *.tfvars.json
-!examples/*.tfvars
+
+# Examples are planned in CI and locally; their lock files are not pinned.
+examples/**/.terraform.lock.hcl
 
 # Build artefacts (plans, plan JSON, BDD logs)
 .build/

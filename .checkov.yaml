@@ -3,9 +3,12 @@ framework:
   - terraform
 quiet: true
 compact: true
+# The examples only call the root module, which is scanned directly; scanning
+# them again makes checkov's CKV_AWS_70 crash on the rendered bucket policies.
 skip-path:
   - .build
   - .terraform
+  - examples
 skip-check:
   # CIS v7.1.0 does not require password expiry; it is available through
   # iam.password_max_age_days for organisations that want it.

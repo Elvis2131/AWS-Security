@@ -8,7 +8,7 @@ from __future__ import annotations
 import re
 import sys
 
-from catalog import EXPECTED_CONTROLS, MODULES_DIR, ROOT, SERVICE_MODULES, load_catalog, owned_controls
+from catalog import EXPECTED_CONTROLS, ROOT, SERVICE_MODULES, load_catalog, owned_controls, shared_copies
 
 errors: list[str] = []
 
@@ -44,17 +44,9 @@ for module in SERVICE_MODULES:
     check(not extra, f"modules/{module}: owns {sorted(extra)} which the catalog does not assign to it")
     check(declared <= set(catalog), f"modules/{module}: owns controls missing from controls.yaml: {sorted(declared - set(catalog))}")
 
-# 3. Shared files are symlinks, never copies.
-shared = {
-    "context.tf": SERVICE_MODULES + ["finops"],
-    "controls.tf": SERVICE_MODULES,
-    "versions.tf": SERVICE_MODULES + ["finops", "s3-secure-bucket"],
-    "vpcs.tf": ["logging", "networking", "machine_learning"],
-}
-for filename, modules in shared.items():
-    for module in modules:
-        path = MODULES_DIR / module / filename
-        check(path.is_symlink() and path.resolve() == (MODULES_DIR / "_shared" / filename).resolve(), f"modules/{module}/{filename} must be a symlink to modules/_shared/{filename}")
+# 3. Shared files are identical generated copies of modules/_shared.
+for path, content in shared_copies():
+    check(path.is_file() and not path.is_symlink() and path.read_text() == content, f"{path.relative_to(ROOT)} is out of sync with modules/_shared (run `make sync`)")
 
 # 4. Every implemented control is exercised by at least one test.
 test_text = "\n".join(p.read_text() for p in (ROOT / "tests").rglob("*") if p.suffix in (".hcl", ".feature"))
@@ -72,4 +64,4 @@ if errors:
     sys.exit(1)
 
 implemented = sum(1 for c in catalog.values() if c["implementation"] != "manual")
-print(f"OK: {len(catalog)} controls, {implemented} implemented, all owned, symlinked and tested.")
+print(f"OK: {len(catalog)} controls, {implemented} implemented, all owned, in sync and tested.")
