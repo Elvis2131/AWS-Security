@@ -10,6 +10,9 @@ permissions:
 
 env:
   TF_IN_AUTOMATION: "true"
+  # Keep in step with the version used locally: the generated READMEs are
+  # compared byte for byte by `make docs-check`.
+  TERRAFORM_DOCS_VERSION: v0.16.0
 
 jobs:
   offline:
@@ -28,7 +31,8 @@ jobs:
       - name: Install tooling
         run: |
           pip install -r requirements-dev.txt
-          curl -sSfL https://raw.githubusercontent.com/terraform-docs/terraform-docs/master/scripts/install.sh | sh -s -- -b /usr/local/bin
+          curl -sSfL "https://github.com/terraform-docs/terraform-docs/releases/download/${TERRAFORM_DOCS_VERSION}/terraform-docs-${TERRAFORM_DOCS_VERSION}-linux-amd64.tar.gz" | sudo tar -xz -C /usr/local/bin terraform-docs
+          terraform-docs --version
           curl -sSfL https://raw.githubusercontent.com/aquasecurity/trivy/main/contrib/install.sh | sh -s -- -b /usr/local/bin
       - run: make init
       - run: make test

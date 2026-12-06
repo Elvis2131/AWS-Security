@@ -44,11 +44,13 @@ scan: ## Static security analysis with checkov and trivy
 
 docs: ## Regenerate docs/CONTROLS.md and the module READMEs
 	$(PYTHON) scripts/gen_docs.py
+	@command -v terraform-docs > /dev/null || { echo "terraform-docs is not installed"; exit 1; }
 	@for dir in . $(MODULE_DIRS); do terraform-docs -c .terraform-docs.yml $$dir > /dev/null || exit 1; done
 	@echo "READMEs updated."
 
 docs-check: ## Fail if the generated docs are out of date
 	$(PYTHON) scripts/gen_docs.py --check
+	@command -v terraform-docs > /dev/null || { echo "terraform-docs is not installed"; exit 1; }
 	@for dir in . $(MODULE_DIRS); do terraform-docs -c .terraform-docs.yml --output-check $$dir > /dev/null || { echo "$$dir/README.md is out of date (run make docs)"; exit 1; }; done
 
 plan: ## Plan an example (EXAMPLE=minimal|complete). Read-only, needs AWS credentials
