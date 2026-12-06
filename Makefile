@@ -1,0 +1,68 @@
+# CIS AWS Foundations Benchmark v7.1.0 - developer tasks.
+# `make help` lists every target.
+
+SHELL       := /bin/bash
+BUILD       := .build
+EXAMPLE     ?= complete
+MODULE_DIRS := $(filter-out modules/_shared/,$(wildcard modules/*/))
+PYTHON      ?= python3
+
+.DEFAULT_GOAL := help
+.PHONY: help init fmt fmt-check validate lint contract unit scan docs docs-check plan bdd test test-all clean
+
+help: ## List the available targets
+	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*## "} {printf "  %-12s %s\n", $$1, $$2}'
+
+init: ## Initialise Terraform and tflint (no backend)
+	terraform init -backend=false -input=false
+	tflint --init
+
+fmt: ## Format every Terraform file
+	terraform fmt -recursive
+
+fmt-check: ## Fail if any Terraform file is not formatted
+	terraform fmt -recursive -check -diff
+
+validate: ## Validate the configuration against the provider schema
+	terraform validate
+
+lint: ## Lint the root module and every child module with tflint
+	@for dir in . $(MODULE_DIRS); do \
+		echo "tflint $$dir"; \
+		(cd $$dir && tflint --config "$(CURDIR)/.tflint.hcl") || exit 1; \
+	done
+
+contract: ## Check that controls.yaml, modules and tests agree
+	$(PYTHON) scripts/check_catalog.py
+
+unit: ## Run the unit tests (mocked provider, no AWS access)
+	terraform test
+
+scan: ## Static security analysis with checkov and trivy
+	checkov -d . --config-file .checkov.yaml
+	trivy config --quiet --exit-code 1 --severity HIGH,CRITICAL --skip-dirs $(BUILD) --skip-dirs .terraform .
+
+docs: ## Regenerate docs/CONTROLS.md and the module READMEs
+	$(PYTHON) scripts/gen_docs.py
+	@for dir in . $(MODULE_DIRS); do terraform-docs -c .terraform-docs.yml $$dir > /dev/null || exit 1; done
+	@echo "READMEs updated."
+
+docs-check: ## Fail if the generated docs are out of date
+	$(PYTHON) scripts/gen_docs.py --check
+	@for dir in . $(MODULE_DIRS); do terraform-docs -c .terraform-docs.yml --output-check $$dir > /dev/null || { echo "$$dir/README.md is out of date (run make docs)"; exit 1; }; done
+
+plan: ## Plan an example (EXAMPLE=minimal|complete). Read-only, needs AWS credentials
+	@mkdir -p $(BUILD)
+	terraform plan -input=false -lock=false -refresh=false -var-file=examples/$(EXAMPLE).tfvars -out=$(BUILD)/$(EXAMPLE).tfplan
+	terraform show -json $(BUILD)/$(EXAMPLE).tfplan > $(BUILD)/$(EXAMPLE).plan.json
+
+bdd: plan ## Run the BDD scenarios against the plan of the complete example
+	@terraform-compliance -f tests/bdd/features -p $(BUILD)/$(EXAMPLE).plan.json --no-ansi | tee $(BUILD)/bdd.log | tail -n 4
+	@! grep -qE 'failed|skipped' <(tail -n 4 $(BUILD)/bdd.log) || { echo "BDD scenarios failed or were skipped: see $(BUILD)/bdd.log"; exit 1; }
+
+test: fmt-check validate lint contract unit scan docs-check ## Everything that runs without AWS credentials
+
+test-all: test bdd ## The full suite, including the plan-based BDD scenarios
+
+clean: ## Remove build artefacts
+	rm -rf $(BUILD)

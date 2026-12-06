@@ -1,0 +1,21 @@
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+crash.log
+*.tfplan
+
+# Real variable files hold account-specific values; examples are committed.
+*.tfvars
+*.tfvars.json
+!examples/*.tfvars
+
+# Build artefacts (plans, plan JSON, BDD logs)
+.build/
+
+# The CIS terms of use forbid redistributing the benchmark PDF.
+docs/*.pdf
+
+# Python
+__pycache__/
+.venv/

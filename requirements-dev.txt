@@ -1,0 +1,4 @@
+# Tooling for `make contract`, `make docs`, `make scan` and `make bdd`.
+pyyaml>=6.0
+checkov>=3.2
+terraform-compliance>=1.3

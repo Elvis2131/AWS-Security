@@ -1,0 +1,9 @@
+# Trivy scans modules without their inputs, so toggle-driven settings look unset.
+
+# Log file validation is driven by control 4.2, which is on by default
+# (asserted in tests/unit_logging.tftest.hcl).
+AVD-AWS-0016
+
+# The alarm topic uses the audit CMK whenever control 4.5 provides one and
+# falls back to the AWS managed SNS key at CIS Level 1.
+AVD-AWS-0136

@@ -1,0 +1,762 @@
+# Control catalog for the CIS Amazon Web Services Foundations Benchmark v7.1.0.
+# Single source of truth: drives feature toggles, outputs, generated docs and tests.
+#   level          CIS profile level (1 or 2)
+#   assessment     how CIS assesses the control (Automated | Manual)
+#   module         module that owns the control (null when nothing is deployed)
+#   implementation enforced = configured by Terraform, detected = AWS Config rule,
+#                  manual = process/workload control documented in docs/CONTROLS.md
+benchmark: CIS Amazon Web Services Foundations Benchmark
+version: 7.1.0
+controls:
+  "2.1.1":
+    title: "Ensure centralized root access in AWS Organizations"
+    section: "Identity and Access Management"
+    level: 2
+    assessment: Manual
+    module: organizations
+    implementation: enforced
+    how: "Enables centralized root access (aws_iam_organizations_features)."
+  "2.1.2":
+    title: "Ensure authorization guardrails for all AWS Organization accounts"
+    section: "Identity and Access Management"
+    level: 2
+    assessment: Manual
+    module: organizations
+    implementation: enforced
+    how: "Creates a baseline guardrail SCP and attaches it to the configured roots/OUs/accounts."
+  "2.1.3":
+    title: "Ensure Organizations management account is not used for workloads"
+    section: "Identity and Access Management"
+    level: 2
+    assessment: Manual
+    module: null
+    implementation: manual
+    how: "Operating-model decision: keep workloads out of the management account."
+  "2.1.4":
+    title: "Ensure Organizational Units are structured by environment and sensitivity"
+    section: "Identity and Access Management"
+    level: 2
+    assessment: Manual
+    module: null
+    implementation: manual
+    how: "Organization design decision: structure OUs by environment and sensitivity."
+  "2.1.5":
+    title: "Ensure delegated admin manages AWS Organizations policies"
+    section: "Identity and Access Management"
+    level: 2
+    assessment: Manual
+    module: null
+    implementation: manual
+    how: "Requires an organization-specific delegation policy."
+  "2.1.6":
+    title: "Ensure delegated admins manage AWS Organizations-integrated services"
+    section: "Identity and Access Management"
+    level: 2
+    assessment: Manual
+    module: organizations
+    implementation: enforced
+    how: "Registers delegated administrator accounts for the configured service principals."
+  "2.2":
+    title: "Maintain current AWS account contact details"
+    section: "Identity and Access Management"
+    level: 1
+    assessment: Manual
+    module: null
+    implementation: manual
+    how: "Primary contact details must be maintained by the account owner."
+  "2.3":
+    title: "Ensure security contact information is registered"
+    section: "Identity and Access Management"
+    level: 1
+    assessment: Manual
+    module: iam
+    implementation: enforced
+    how: "Registers the SECURITY alternate contact (aws_account_alternate_contact)."
+  "2.4":
+    title: "Ensure no 'root' user account access key exists"
+    section: "Identity and Access Management"
+    level: 1
+    assessment: Automated
+    module: security
+    implementation: detected
+    how: "AWS Config rule iam-root-access-key-check."
+  "2.5":
+    title: "Ensure MFA is enabled for the 'root' user account"
+    section: "Identity and Access Management"
+    level: 1
+    assessment: Automated
+    module: security
+    implementation: detected
+    how: "AWS Config rule root-account-mfa-enabled."
+  "2.6":
+    title: "Ensure hardware MFA is enabled for the 'root' user account"
+    section: "Identity and Access Management"
+    level: 2
+    assessment: Manual
+    module: security
+    implementation: detected
+    how: "AWS Config rule root-account-hardware-mfa-enabled."
+  "2.7":
+    title: "Eliminate use of the 'root' user for administrative and daily tasks"
+    section: "Identity and Access Management"
+    level: 1
+    assessment: Manual
+    module: null
+    implementation: manual
+    how: "Process control. Root usage is alarmed by control 5.3."
+  "2.8":
+    title: "Ensure IAM password policy requires minimum length of 14 or greater"
+    section: "Identity and Access Management"
+    level: 1
+    assessment: Automated
+    module: iam
+    implementation: enforced
+    how: "IAM account password policy: minimum length (>= 14)."
+  "2.9":
+    title: "Ensure IAM password policy prevents password reuse"
+    section: "Identity and Access Management"
+    level: 1
+    assessment: Automated
+    module: iam
+    implementation: enforced
+    how: "IAM account password policy: reuse prevention (24)."
+  "2.10":
+    title: "Ensure multi-factor authentication (MFA) is enabled for all IAM users that have a console password"
+    section: "Identity and Access Management"
+    level: 1
+    assessment: Automated
+    module: security
+    implementation: detected
+    how: "AWS Config rule mfa-enabled-for-iam-console-access."
+  "2.11":
+    title: "Ensure credentials unused for 45 days or more are disabled"
+    section: "Identity and Access Management"
+    level: 1
+    assessment: Automated
+    module: security
+    implementation: detected
+    how: "AWS Config rule iam-user-unused-credentials-check (45 days)."
+  "2.12":
+    title: "Ensure access keys are rotated every 90 days or less"
+    section: "Identity and Access Management"
+    level: 1
+    assessment: Automated
+    module: security
+    implementation: detected
+    how: "AWS Config rule access-keys-rotated (90 days)."
+  "2.13":
+    title: "Ensure IAM users receive permissions only through groups"
+    section: "Identity and Access Management"
+    level: 1
+    assessment: Automated
+    module: security
+    implementation: detected
+    how: "AWS Config rule iam-user-no-policies-check."
+  "2.14":
+    title: "Ensure IAM policies that allow full '*:*' administrative privileges are not attached"
+    section: "Identity and Access Management"
+    level: 1
+    assessment: Automated
+    module: security
+    implementation: detected
+    how: "AWS Config rule iam-policy-no-statements-with-admin-access."
+  "2.15":
+    title: "Ensure a support role has been created to manage incidents with AWS Support"
+    section: "Identity and Access Management"
+    level: 1
+    assessment: Automated
+    module: iam
+    implementation: enforced
+    how: "Creates a support role with the AWSSupportAccess managed policy."
+  "2.16":
+    title: "Ensure IAM instance roles are used for AWS resource access from instances"
+    section: "Identity and Access Management"
+    level: 2
+    assessment: Automated
+    module: security
+    implementation: detected
+    how: "AWS Config rule ec2-instance-profile-attached."
+  "2.17":
+    title: "Ensure that all expired SSL/TLS certificates stored in AWS IAM are removed"
+    section: "Identity and Access Management"
+    level: 1
+    assessment: Automated
+    module: null
+    implementation: manual
+    how: "Remove expired IAM server certificates; prefer ACM."
+  "2.18":
+    title: "Ensure that IAM External Access Analyzer is enabled for all regions"
+    section: "Identity and Access Management"
+    level: 1
+    assessment: Automated
+    module: iam
+    implementation: enforced
+    how: "Creates an IAM External Access Analyzer in every configured region."
+  "2.19":
+    title: "Ensure IAM users are managed centrally via identity federation or AWS Organizations for multi-account environments"
+    section: "Identity and Access Management"
+    level: 2
+    assessment: Manual
+    module: null
+    implementation: manual
+    how: "Identity architecture decision (IAM Identity Center / federation)."
+  "2.20":
+    title: "Ensure access to AWSCloudShellFullAccess is restricted"
+    section: "Identity and Access Management"
+    level: 1
+    assessment: Manual
+    module: null
+    implementation: manual
+    how: "Review entities attached to AWSCloudShellFullAccess."
+  "2.21":
+    title: "Ensure AWS resource policies do not allow unrestricted access using 'Principal': '*'"
+    section: "Identity and Access Management"
+    level: 1
+    assessment: Manual
+    module: null
+    implementation: manual
+    how: "Review resource policies; Access Analyzer findings (2.18) surface offenders."
+  "3.1.1":
+    title: "Ensure S3 Bucket Policy is set to deny HTTP requests"
+    section: "Storage"
+    level: 2
+    assessment: Automated
+    module: storage
+    implementation: enforced
+    how: "Buckets created by this project deny non-TLS requests; AWS Config rule s3-bucket-ssl-requests-only covers the rest of the account."
+  "3.1.2":
+    title: "Ensure MFA Delete is enabled on S3 buckets"
+    section: "Storage"
+    level: 2
+    assessment: Manual
+    module: security
+    implementation: detected
+    how: "AWS Config rule s3-bucket-mfa-delete-enabled (MFA Delete can only be set by the root user)."
+  "3.1.3":
+    title: "Ensure all data in Amazon S3 has been discovered, classified, and secured when necessary"
+    section: "Storage"
+    level: 2
+    assessment: Manual
+    module: storage
+    implementation: enforced
+    how: "Enables Amazon Macie in every configured region."
+  "3.1.4":
+    title: "Ensure that S3 is configured with 'Block Public Access' enabled"
+    section: "Storage"
+    level: 1
+    assessment: Automated
+    module: storage
+    implementation: enforced
+    how: "Account-level S3 Block Public Access, plus bucket-level on every bucket created by this project."
+  "3.1.5":
+    title: "Ensure S3 Buckets Have Encryption at Rest Enabled with Appropriate Key Management"
+    section: "Storage"
+    level: 2
+    assessment: Manual
+    module: storage
+    implementation: enforced
+    how: "Buckets created by this project declare explicit default encryption (SSE-KMS with the project CMK when available)."
+  "3.2.1":
+    title: "Ensure that encryption-at-rest is enabled for RDS instances"
+    section: "Storage"
+    level: 1
+    assessment: Automated
+    module: security
+    implementation: detected
+    how: "AWS Config rule rds-storage-encrypted."
+  "3.2.2":
+    title: "Ensure the Auto Minor Version Upgrade feature is enabled for RDS instances"
+    section: "Storage"
+    level: 1
+    assessment: Automated
+    module: security
+    implementation: detected
+    how: "AWS Config rule rds-automatic-minor-version-upgrade-enabled."
+  "3.2.3":
+    title: "Ensure that RDS instances are not publicly accessible"
+    section: "Storage"
+    level: 1
+    assessment: Automated
+    module: security
+    implementation: detected
+    how: "AWS Config rule rds-instance-public-access-check."
+  "3.2.4":
+    title: "Ensure Multi-AZ deployments are used for enhanced availability in Amazon RDS"
+    section: "Storage"
+    level: 1
+    assessment: Manual
+    module: security
+    implementation: detected
+    how: "AWS Config rule rds-multi-az-support."
+  "3.2.5":
+    title: "Ensure Deletion Protection is Enabled for RDS Instances"
+    section: "Storage"
+    level: 2
+    assessment: Manual
+    module: security
+    implementation: detected
+    how: "AWS Config rule rds-instance-deletion-protection-enabled."
+  "3.3.1":
+    title: "Ensure that encryption is enabled for EFS file systems"
+    section: "Storage"
+    level: 1
+    assessment: Automated
+    module: security
+    implementation: detected
+    how: "AWS Config rule efs-encrypted-check."
+  "4.1":
+    title: "Ensure CloudTrail is enabled in all regions"
+    section: "Logging"
+    level: 1
+    assessment: Manual
+    module: logging
+    implementation: enforced
+    how: "Multi-region CloudTrail trail recording all management events."
+  "4.2":
+    title: "Ensure CloudTrail log file validation is enabled"
+    section: "Logging"
+    level: 2
+    assessment: Automated
+    module: logging
+    implementation: enforced
+    how: "CloudTrail log file validation."
+  "4.3":
+    title: "Ensure AWS Config is enabled in all regions"
+    section: "Logging"
+    level: 2
+    assessment: Automated
+    module: logging
+    implementation: enforced
+    how: "AWS Config recorder and delivery channel in every configured region."
+  "4.4":
+    title: "Ensure that server access logging is enabled on the CloudTrail S3 bucket"
+    section: "Logging"
+    level: 1
+    assessment: Manual
+    module: logging
+    implementation: enforced
+    how: "Server access logging on the CloudTrail bucket, delivered to a dedicated access-log bucket."
+  "4.5":
+    title: "Ensure CloudTrail logs are encrypted at rest using KMS CMKs"
+    section: "Logging"
+    level: 2
+    assessment: Automated
+    module: logging
+    implementation: enforced
+    how: "Customer-managed KMS key encrypting CloudTrail logs."
+  "4.6":
+    title: "Ensure rotation for customer-created symmetric CMKs is enabled"
+    section: "Logging"
+    level: 2
+    assessment: Automated
+    module: logging
+    implementation: enforced
+    how: "Automatic rotation on the project CMKs; AWS Config rule cmk-backing-key-rotation-enabled covers other keys."
+  "4.7":
+    title: "Ensure VPC flow logging is enabled in all VPCs"
+    section: "Logging"
+    level: 2
+    assessment: Automated
+    module: logging
+    implementation: enforced
+    how: "VPC flow logs for every VPC listed in var.vpcs; AWS Config rule vpc-flow-logs-enabled covers other VPCs."
+  "4.8":
+    title: "Ensure that object-level logging for write events is enabled for S3 buckets"
+    section: "Logging"
+    level: 2
+    assessment: Automated
+    module: logging
+    implementation: enforced
+    how: "CloudTrail S3 data events (write)."
+  "4.9":
+    title: "Ensure that object-level logging for read events is enabled for S3 buckets"
+    section: "Logging"
+    level: 2
+    assessment: Automated
+    module: logging
+    implementation: enforced
+    how: "CloudTrail S3 data events (read)."
+  "4.10":
+    title: "Ensure all AWS-managed web front-end services have access logging enabled"
+    section: "Logging"
+    level: 1
+    assessment: Manual
+    module: null
+    implementation: manual
+    how: "Enable access logging on each CloudFront/ALB/NLB/API Gateway resource you own."
+  "5.1":
+    title: "Ensure unauthorized API calls are monitored"
+    section: "Monitoring"
+    level: 2
+    assessment: Manual
+    module: monitoring
+    implementation: enforced
+    how: "CloudWatch metric filter and alarm for unauthorized API calls."
+  "5.2":
+    title: "Ensure management console sign-in without MFA is monitored"
+    section: "Monitoring"
+    level: 1
+    assessment: Manual
+    module: monitoring
+    implementation: enforced
+    how: "CloudWatch metric filter and alarm for console sign-in without MFA."
+  "5.3":
+    title: "Ensure usage of the 'root' account is monitored"
+    section: "Monitoring"
+    level: 1
+    assessment: Manual
+    module: monitoring
+    implementation: enforced
+    how: "CloudWatch metric filter and alarm for root account usage."
+  "5.4":
+    title: "Ensure IAM policy changes are monitored"
+    section: "Monitoring"
+    level: 1
+    assessment: Manual
+    module: monitoring
+    implementation: enforced
+    how: "CloudWatch metric filter and alarm for IAM policy changes."
+  "5.5":
+    title: "Ensure CloudTrail configuration changes are monitored"
+    section: "Monitoring"
+    level: 1
+    assessment: Manual
+    module: monitoring
+    implementation: enforced
+    how: "CloudWatch metric filter and alarm for CloudTrail configuration changes."
+  "5.6":
+    title: "Ensure AWS Management Console authentication failures are monitored"
+    section: "Monitoring"
+    level: 2
+    assessment: Manual
+    module: monitoring
+    implementation: enforced
+    how: "CloudWatch metric filter and alarm for console authentication failures."
+  "5.7":
+    title: "Ensure disabling or scheduled deletion of customer created CMKs is monitored"
+    section: "Monitoring"
+    level: 2
+    assessment: Manual
+    module: monitoring
+    implementation: enforced
+    how: "CloudWatch metric filter and alarm for CMK disable/deletion."
+  "5.8":
+    title: "Ensure S3 bucket policy changes are monitored"
+    section: "Monitoring"
+    level: 1
+    assessment: Manual
+    module: monitoring
+    implementation: enforced
+    how: "CloudWatch metric filter and alarm for S3 bucket policy changes."
+  "5.9":
+    title: "Ensure AWS Config configuration changes are monitored"
+    section: "Monitoring"
+    level: 2
+    assessment: Manual
+    module: monitoring
+    implementation: enforced
+    how: "CloudWatch metric filter and alarm for AWS Config changes."
+  "5.10":
+    title: "Ensure security group changes are monitored"
+    section: "Monitoring"
+    level: 2
+    assessment: Manual
+    module: monitoring
+    implementation: enforced
+    how: "CloudWatch metric filter and alarm for security group changes."
+  "5.11":
+    title: "Ensure Network Access Control List (NACL) changes are monitored"
+    section: "Monitoring"
+    level: 2
+    assessment: Manual
+    module: monitoring
+    implementation: enforced
+    how: "CloudWatch metric filter and alarm for NACL changes."
+  "5.12":
+    title: "Ensure changes to network gateways are monitored"
+    section: "Monitoring"
+    level: 1
+    assessment: Manual
+    module: monitoring
+    implementation: enforced
+    how: "CloudWatch metric filter and alarm for network gateway changes."
+  "5.13":
+    title: "Ensure route table changes are monitored"
+    section: "Monitoring"
+    level: 1
+    assessment: Manual
+    module: monitoring
+    implementation: enforced
+    how: "CloudWatch metric filter and alarm for route table changes."
+  "5.14":
+    title: "Ensure VPC changes are monitored"
+    section: "Monitoring"
+    level: 1
+    assessment: Manual
+    module: monitoring
+    implementation: enforced
+    how: "CloudWatch metric filter and alarm for VPC changes."
+  "5.15":
+    title: "Ensure AWS Organizations changes are monitored"
+    section: "Monitoring"
+    level: 1
+    assessment: Manual
+    module: monitoring
+    implementation: enforced
+    how: "CloudWatch metric filter and alarm for AWS Organizations changes."
+  "5.16":
+    title: "Ensure AWS Security Hub is enabled"
+    section: "Monitoring"
+    level: 2
+    assessment: Automated
+    module: security
+    implementation: enforced
+    how: "Enables AWS Security Hub in every configured region."
+  "6.1.1":
+    title: "Ensure EBS volume encryption is enabled in all regions"
+    section: "Networking"
+    level: 1
+    assessment: Automated
+    module: compute
+    implementation: enforced
+    how: "EBS encryption by default in every configured region."
+  "6.1.2":
+    title: "Ensure CIFS access is restricted to trusted networks to prevent unauthorized access"
+    section: "Networking"
+    level: 1
+    assessment: Automated
+    module: security
+    implementation: detected
+    how: "AWS Config rule restricted-common-ports (445)."
+  "6.2":
+    title: "Ensure no Network ACLs allow ingress from 0.0.0.0/0 to remote server administration ports"
+    section: "Networking"
+    level: 1
+    assessment: Automated
+    module: security
+    implementation: detected
+    how: "AWS Config rule nacl-no-unrestricted-ssh-rdp."
+  "6.3":
+    title: "Ensure no security groups allow ingress from 0.0.0.0/0 to remote server administration ports"
+    section: "Networking"
+    level: 1
+    assessment: Automated
+    module: security
+    implementation: detected
+    how: "AWS Config rule restricted-common-ports (22, 3389)."
+  "6.4":
+    title: "Ensure no security groups allow ingress from ::/0 to remote server administration ports"
+    section: "Networking"
+    level: 1
+    assessment: Automated
+    module: security
+    implementation: detected
+    how: "AWS Config rule restricted-common-ports (22, 3389), which also evaluates IPv6 sources."
+  "6.5":
+    title: "Ensure the default security group of every VPC restricts all traffic"
+    section: "Networking"
+    level: 2
+    assessment: Automated
+    module: networking
+    implementation: enforced
+    how: "Strips all rules from the default security group of every VPC listed in var.vpcs."
+  "6.6":
+    title: "Ensure routing tables for VPC peering are 'least access'"
+    section: "Networking"
+    level: 2
+    assessment: Manual
+    module: null
+    implementation: manual
+    how: "Review peering route tables for least access."
+  "6.7":
+    title: "Ensure that the EC2 Metadata Service only allows IMDSv2"
+    section: "Networking"
+    level: 1
+    assessment: Automated
+    module: compute
+    implementation: enforced
+    how: "Account-level instance metadata defaults require IMDSv2 in every configured region; AWS Config rule ec2-imdsv2-check covers existing instances."
+  "6.8":
+    title: "Ensure VPC Endpoints are used for access to AWS Services"
+    section: "Networking"
+    level: 2
+    assessment: Manual
+    module: networking
+    implementation: enforced
+    how: "Gateway VPC endpoints (S3, DynamoDB) for every VPC in var.vpcs that lists route tables."
+  "7.1.1":
+    title: "Ensure least privilege IAM policies are used for generative AI model invocation"
+    section: "Machine Learning"
+    level: 1
+    assessment: Manual
+    module: null
+    implementation: manual
+    how: "Scope workload IAM policies to specific model or inference-profile ARNs."
+  "7.1.2":
+    title: "Ensure separation between generative AI model invocation and model management IAM roles"
+    section: "Machine Learning"
+    level: 1
+    assessment: Manual
+    module: null
+    implementation: manual
+    how: "Keep invocation roles separate from model-management roles."
+  "7.1.3":
+    title: "Ensure Bedrock Agent execution roles are scoped to least privilege"
+    section: "Machine Learning"
+    level: 1
+    assessment: Manual
+    module: null
+    implementation: manual
+    how: "Scope each Bedrock Agent execution role to its action groups."
+  "7.1.4":
+    title: "Ensure service control policies restrict generative AI model invocation to an approved model list"
+    section: "Machine Learning"
+    level: 2
+    assessment: Manual
+    module: machine_learning
+    implementation: enforced
+    how: "SCP denying model invocation outside the approved model list."
+  "7.1.5":
+    title: "Ensure Bedrock service-role trust policies carry aws:SourceAccount and aws:SourceArn conditions"
+    section: "Machine Learning"
+    level: 2
+    assessment: Automated
+    module: machine_learning
+    implementation: enforced
+    how: "Bedrock service roles created by this project pin aws:SourceAccount and aws:SourceArn."
+  "7.1.6":
+    title: "Ensure Amazon Bedrock long-term API keys are rotated every 90 days or less"
+    section: "Machine Learning"
+    level: 1
+    assessment: Automated
+    module: null
+    implementation: manual
+    how: "Rotate or remove Bedrock long-term API keys."
+  "7.2.1":
+    title: "Ensure a guardrail is associated with every generative AI invocation point"
+    section: "Machine Learning"
+    level: 1
+    assessment: Manual
+    module: null
+    implementation: manual
+    how: "Attach a guardrail to every invocation point; a baseline guardrail is provided by 7.2.4."
+  "7.2.2":
+    title: "Ensure generative AI environments are monitored for invocation points operating without a guardrail"
+    section: "Machine Learning"
+    level: 1
+    assessment: Manual
+    module: null
+    implementation: manual
+    how: "Run a recurring check for invocation points without a guardrail."
+  "7.2.3":
+    title: "Ensure guardrail evaluation occurs independently of agent reasoning for agentic workloads"
+    section: "Machine Learning"
+    level: 2
+    assessment: Manual
+    module: null
+    implementation: manual
+    how: "Architecture decision for agentic workloads."
+  "7.2.4":
+    title: "Ensure Amazon Bedrock guardrails enforce content and prompt-attack filters"
+    section: "Machine Learning"
+    level: 1
+    assessment: Automated
+    module: machine_learning
+    implementation: enforced
+    how: "Baseline guardrail enforcing every harmful-content filter and the prompt-attack filter."
+  "7.2.5":
+    title: "Ensure Amazon Bedrock guardrails filter sensitive information for workloads that handle personal data"
+    section: "Machine Learning"
+    level: 2
+    assessment: Manual
+    module: machine_learning
+    implementation: enforced
+    how: "Sensitive-information (PII) policy on the baseline guardrail."
+  "7.2.6":
+    title: "Ensure Bedrock guardrails serving retrieval-augmented workloads applies contextual grounding checks"
+    section: "Machine Learning"
+    level: 2
+    assessment: Manual
+    module: machine_learning
+    implementation: enforced
+    how: "Contextual grounding and relevance checks on the baseline guardrail."
+  "7.3.1":
+    title: "Ensure Amazon Bedrock resources have encryption at rest with appropriate key management"
+    section: "Machine Learning"
+    level: 2
+    assessment: Manual
+    module: null
+    implementation: manual
+    how: "Choose the KMS key per Bedrock resource at creation time."
+  "7.3.2":
+    title: "Ensure Amazon Bedrock account data retention matches the workload's data sensitivity"
+    section: "Machine Learning"
+    level: 2
+    assessment: Manual
+    module: null
+    implementation: manual
+    how: "Set the account data retention mode per workload sensitivity."
+  "7.4.1":
+    title: "Ensure CloudTrail captures Amazon Bedrock data-plane events"
+    section: "Machine Learning"
+    level: 2
+    assessment: Automated
+    module: logging
+    implementation: enforced
+    how: "CloudTrail advanced event selectors for Bedrock data-plane resource types."
+  "7.4.2":
+    title: "Ensure Amazon Bedrock model invocation logging is enabled in every operational Region"
+    section: "Machine Learning"
+    level: 2
+    assessment: Automated
+    module: machine_learning
+    implementation: enforced
+    how: "Bedrock model invocation logging to CloudWatch Logs in every configured region."
+  "7.4.3":
+    title: "Ensure Amazon Bedrock model invocation log destinations protect the sensitive data they receive"
+    section: "Machine Learning"
+    level: 2
+    assessment: Manual
+    module: machine_learning
+    implementation: enforced
+    how: "CloudWatch Logs data protection policy masking sensitive data in invocation logs."
+  "7.4.4":
+    title: "Ensure Amazon Bedrock knowledge base ingestion log delivery is enabled"
+    section: "Machine Learning"
+    level: 1
+    assessment: Automated
+    module: null
+    implementation: manual
+    how: "Enable vended log delivery on each knowledge base you create."
+  "7.5.1":
+    title: "Ensure Amazon Bedrock is accessed through interface VPC endpoints"
+    section: "Machine Learning"
+    level: 2
+    assessment: Automated
+    module: machine_learning
+    implementation: enforced
+    how: "Bedrock interface VPC endpoints with private DNS and a scoped endpoint policy."
+  "7.5.2":
+    title: "Ensure Amazon Bedrock jobs run in a private VPC with no public egress"
+    section: "Machine Learning"
+    level: 2
+    assessment: Automated
+    module: null
+    implementation: manual
+    how: "Supply vpcConfig on every Bedrock job you create."
+  "7.5.3":
+    title: "Ensure vector stores backing Amazon Bedrock knowledge bases are not Publicly accessible"
+    section: "Machine Learning"
+    level: 2
+    assessment: Automated
+    module: null
+    implementation: manual
+    how: "Keep knowledge-base vector stores private."
+  "7.5.4":
+    title: "Ensure Amazon Bedrock Marketplace model endpoints are network-isolated and deployed in a VPC"
+    section: "Machine Learning"
+    level: 2
+    assessment: Automated
+    module: null
+    implementation: manual
+    how: "Deploy Marketplace model endpoints network-isolated in a VPC."

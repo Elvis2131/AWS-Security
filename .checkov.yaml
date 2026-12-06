@@ -1,0 +1,25 @@
+# Checkov configuration. Every skipped check carries its justification.
+framework:
+  - terraform
+quiet: true
+compact: true
+skip-path:
+  - .build
+  - .terraform
+skip-check:
+  # CIS v7.1.0 does not require password expiry; it is available through
+  # iam.password_max_age_days for organisations that want it.
+  - CKV_AWS_9
+  # Buckets use SSE-KMS whenever the audit CMK exists (control 4.5). The S3
+  # access-log target bucket must use SSE-S3, and Level 1 has no CMK.
+  - CKV_AWS_19
+  - CKV_AWS_145
+  # Cross-region replication and event notifications are outside the benchmark.
+  - CKV_AWS_144
+  - CKV2_AWS_62
+  # Global resource types are deliberately recorded in the home region only,
+  # to avoid duplicate configuration items in every other region.
+  - CKV2_AWS_48
+  # CloudTrail SNS notifications are outside the benchmark; alerting is done
+  # through the CloudWatch alarms of section 5.
+  - CKV_AWS_252
