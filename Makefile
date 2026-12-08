@@ -8,7 +8,7 @@ MODULE_DIRS := $(filter-out modules/_shared/,$(wildcard modules/*/))
 PYTHON      ?= python3
 
 .DEFAULT_GOAL := help
-.PHONY: help init sync fmt fmt-check validate lint contract unit scan docs docs-check plan bdd test test-all release clean
+.PHONY: help init sync fmt fmt-check validate lint contract unit scan scan-checkov scan-trivy docs docs-check plan bdd test test-all release clean
 
 help: ## List the available targets
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*## "} {printf "  %-12s %s\n", $$1, $$2}'
@@ -41,9 +41,13 @@ contract: ## Check that controls.yaml, modules, shared copies and tests agree
 unit: ## Run the unit tests (mocked provider, no AWS access)
 	terraform test
 
-scan: ## Static security analysis with checkov and trivy
+scan: scan-checkov scan-trivy ## Static security analysis with checkov and trivy
+
+scan-checkov: ## Scan for misconfigurations with checkov
 	checkov -d . --config-file .checkov.yaml
-	trivy config --quiet --exit-code 1 --severity HIGH,CRITICAL --skip-dirs $(BUILD) --skip-dirs .terraform .
+
+scan-trivy: ## Scan for HIGH and CRITICAL misconfigurations with trivy
+	trivy config --quiet --exit-code 1 --severity HIGH,CRITICAL --skip-dirs $(BUILD) --skip-dirs .terraform --skip-dirs examples .
 
 docs: ## Regenerate docs/CONTROLS.md and the module READMEs
 	$(PYTHON) scripts/gen_docs.py

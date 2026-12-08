@@ -15,8 +15,8 @@ env:
   TERRAFORM_DOCS_VERSION: v0.16.0
 
 jobs:
-  offline:
-    name: Static checks and unit tests
+  static:
+    name: Format, validate, lint, contract, docs
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -30,16 +30,49 @@ jobs:
           python-version: "3.12"
       - name: Install tooling
         run: |
-          pip install -r requirements-dev.txt
+          pip install pyyaml
           curl -sSfL "https://github.com/terraform-docs/terraform-docs/releases/download/${TERRAFORM_DOCS_VERSION}/terraform-docs-${TERRAFORM_DOCS_VERSION}-linux-amd64.tar.gz" | sudo tar -xz -C /usr/local/bin terraform-docs
           terraform-docs --version
-          curl -sSfL https://raw.githubusercontent.com/aquasecurity/trivy/main/contrib/install.sh | sh -s -- -b /usr/local/bin
       - run: make init
         env:
           # tflint downloads its rule sets through the GitHub API, which
           # rate-limits anonymous requests from shared runners.
           GITHUB_TOKEN: ${{ github.token }}
-      - run: make test
+      - run: make fmt-check
+      - run: make validate
+      - run: make lint
+      - run: make contract
+      - run: make docs-check
+
+  unit:
+    name: Unit tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: "~> 1.9"
+          terraform_wrapper: false
+      - run: terraform init -backend=false -input=false
+      - run: make unit
+
+  security:
+    name: Security scan (checkov, trivy)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install checkov and trivy
+        run: |
+          pip install "checkov>=3.2"
+          curl -sSfL https://raw.githubusercontent.com/aquasecurity/trivy/main/contrib/install.sh | sudo sh -s -- -b /usr/local/bin
+          trivy --version
+      - name: Checkov
+        run: make scan-checkov
+      - name: Trivy
+        run: make scan-trivy
 
   bdd:
     name: BDD scenarios (read-only plan)

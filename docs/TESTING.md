@@ -93,8 +93,10 @@ when they are out of date.
 
 ## Continuous integration
 
-[.github/workflows/ci.yml](../.github/workflows/ci.yml) runs `make test` on
-every pull request. The BDD job runs when the repository variable
+[.github/workflows/ci.yml](../.github/workflows/ci.yml) runs on every pull
+request and on pushes to `main`, as separate jobs so each result is visible:
+static checks, unit tests, and the security scan (checkov and trivy as their
+own steps). The BDD job runs when the repository variable
 `AWS_PLAN_ROLE_ARN` points to a read-only role in a sandbox account.
 `pre-commit install` runs the fast checks before each commit.
 
