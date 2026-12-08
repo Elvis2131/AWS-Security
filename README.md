@@ -1,5 +1,7 @@
 # CIS AWS Foundations Benchmark v7.1.0 in Terraform
 
+[![ci](https://github.com/Elvis2131/AWS-Security/actions/workflows/ci.yml/badge.svg)](https://github.com/Elvis2131/AWS-Security/actions/workflows/ci.yml)
+
 Terraform that applies the [CIS Amazon Web Services Foundations Benchmark v7.1.0](https://www.cisecurity.org/benchmark/amazon_web_services)
 to an AWS account. It is split into one module per service area, and every
 control can be switched on or off.
